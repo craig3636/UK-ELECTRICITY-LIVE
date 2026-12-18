@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071522">
+<title>UK Electricity Live</title>
+<style>
+:root{color-scheme:dark;--bg:#071522;--panel:#102638;--line:#24445b;--muted:#9bb2c3;--white:#f3f8fc;--cyan:#55d6e8;--green:#57d6a0;--amber:#ffc66d}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(140deg,#071522,#0b1d2b 55%,#102b3a);color:var(--white);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:1180px;margin:auto;padding:26px 18px 48px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:18px}
+.brand{display:flex;gap:13px;align-items:center}.bolt{font-size:30px;color:var(--amber)}h1{font-size:clamp(1.45rem,4vw,2.3rem);margin:0;letter-spacing:.04em}.sub,.muted{color:var(--muted)}.sub{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase}
+.status{border:1px solid var(--line);border-radius:999px;padding:7px 12px;color:var(--green);font-size:.85rem}.status:before{content:"";display:inline-block;width:8px;height:8px;background:currentColor;border-radius:50%;margin-right:8px}
+.notice{margin:18px 0;padding:12px 15px;border-left:3px solid var(--amber);background:#1a2b37;color:#dce8ef;font-size:.9rem}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:16px 0}.card{background:linear-gradient(145deg,#102638,#0d2130);border:1px solid var(--line);border-radius:14px;padding:17px;min-width:0}.label{color:var(--muted);font-size:.78rem;letter-spacing:.1em;text-transform:uppercase}.value{font-size:clamp(1.35rem,3vw,2rem);font-weight:700;margin:5px 0}.unit{font-size:.85rem;color:var(--muted)}h2{font-size:1.15rem;margin:0 0 14px}.section{margin-top:24px}.mixrow{display:grid;grid-template-columns:105px 1fr 55px;align-items:center;gap:10px;margin:12px 0;font-size:.92rem}.track{height:12px;background:#1b3547;border-radius:20px;overflow:hidden}.fill{height:100%;width:0;background:var(--cyan);border-radius:20px;transition:width .4s}.mixrow:nth-child(3n) .fill{background:var(--green)}.mixrow:nth-child(4n) .fill{background:var(--amber)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.chart{width:100%;height:230px;display:block}.chart text{fill:var(--muted);font-size:11px}.chart .gridline{stroke:#29475b;stroke-width:1}.chart .line{fill:none;stroke:var(--cyan);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.chart .area{fill:url(#fade);opacity:.22}
+.small{font-size:.82rem;color:var(--muted)}footer{border-top:1px solid var(--line);margin-top:28px;padding-top:16px;color:var(--muted);font-size:.8rem}
+button{background:#15384b;border:1px solid #38627a;color:white;border-radius:9px;padding:9px 13px;cursor:pointer}button:hover{background:#1b4a60}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}.mixrow{grid-template-columns:82px 1fr 45px;font-size:.82rem}}
+@media(max-width:390px){main{padding:18px 12px}.grid{gap:9px}.card{padding:13px}}
+</style>
+</head>
+<body><main>
+<header class="top"><div class="brand"><div class="bolt">ϟ</div><div><h1>UK ELECTRICITY LIVE</h1><div class="sub">Great Britain · Electricity system dashboard</div></div></div><div class="status" id="status">Connecting to data</div></header>
+<div class="notice"><strong>Data note:</strong> Figures are the latest available from the public data services, not a control-room feed. Generation mix data may be delayed. This independent project is not affiliated with National Grid or NESO.</div>
+<section class="grid">
+ <div class="card"><div class="label">Generation mix</div><div class="value">GB</div><div class="unit">Latest available fuel breakdown</div></div>
+ <div class="card"><div class="label">Carbon intensity</div><div class="value" id="carbon">—</div><div class="unit">gCO₂/kWh</div></div>
+ <div class="card"><div class="label">Renewables</div><div class="value" id="renewables">—</div><div class="unit">share of reported generation</div></div>
+ <div class="card"><div class="label">Last updated</div><div class="value" style="font-size:1.1rem" id="updated">—</div><div class="unit" id="updateNote">Waiting for data</div></div>
+</section>
+<div class="two">
+<section class="card section"><h2>Generation mix</h2><div id="mix"><div class="muted">Loading latest generation mix…</div></div><div class="small" id="mixTime"></div></section>
+<section class="card section"><h2>Carbon intensity</h2><div class="value" id="carbonText">Waiting for data</div><div class="small" id="carbonIndex">Latest available GB carbon intensity</div><svg class="chart" viewBox="0 0 500 230" role="img" aria-label="Carbon intensity trend chart"><defs><linearGradient id="fade" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#55d6e8"/><stop offset="1" stop-color="#55d6e8" stop-opacity="0"/></linearGradient></defs><g id="chartGrid"></g><path class="area" id="area" d=""></path><path class="line" id="line" d=""></path><g id="chartLabels"></g></svg></section>
+</div>
+<section class="card section"><h2>About this dashboard</h2><p class="small">Generation mix is sourced from NESO's public Carbon Intensity API. Carbon intensity is the latest GB-wide value supplied by that service. Demand and interconnector flows are not shown in this initial version because this API endpoint does not provide a dependable live demand/import/export feed. Figures can be revised or delayed.</p><p class="small">For detailed system data, visit <a href="https://www.neso.energy/data-portal" target="_blank" rel="noopener" style="color:var(--cyan)">NESO Data Portal</a>.</p><button id="refresh">Refresh data</button> <span class="small" id="nextRefresh">Auto-refresh every 5 minutes</span></section>
+<footer>UK Electricity Live · Independent public-data display · Not an official National Grid or NESO service.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const api='https://api.carbonintensity.org.uk';
+const labels={biomass:'Biomass',coal:'Coal',imports:'Imports',gas:'Gas',nuclear:'Nuclear',other:'Other',hydro:'Hydro',solar:'Solar',wind:'Wind'};
+function fmtTime(s){if(!s)return '—';return new Date(s).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/London'})}
+async function get(path){const r=await fetch(api+path,{headers:{Accept:'application/json'}});if(!r.ok)throw Error('API returned '+r.status);return r.json()}
+function drawMix(g){const entries=Object.entries(g).filter(([k,v])=>Number(v)>0).sort((a,b)=>b[1]-a[1]);const total=entries.reduce((s,[k,v])=>s+Number(v),0);$('mix').innerHTML='';entries.forEach(([k,v])=>{const pct=total?100*Number(v)/total:0;const row=document.createElement('div');row.className='mixrow';row.innerHTML=`<span>${labels[k]||k}</span><div class="track"><div class="fill" style="width:${pct.toFixed(1)}%"></div></div><strong>${pct.toFixed(1)}%</strong>`;$('mix').append(row)});$('renewables').textContent=total?((Number(g.wind||0)+Number(g.solar||0)+Number(g.hydro||0)+Number(g.biomass||0))/total*100).toFixed(1)+'%':'—'}
+function drawChart(data){const vals=data.map(x=>x.intensity.actual).filter(x=>x!=null);if(!vals.length)return;const w=500,h=230,p=30,min=Math.min(...vals),max=Math.max(...vals),range=Math.max(1,max-min);let pts=vals.map((v,i)=>[p+i*(w-2*p)/Math.max(1,vals.length-1),h-p-(v-min)/range*(h-2*p)]);let d=pts.map((a,i)=>(i?'L':'M')+a[0].toFixed(1)+','+a[1].toFixed(1)).join(' ');$('line').setAttribute('d',d);$('area').setAttribute('d',d+` L${pts.at(-1)[0]},${h-p} L${pts[0][0]},${h-p} Z`);$('chartGrid').innerHTML=[0,1,2,3].map(i=>`<line class="gridline" x1="${p}" x2="${w-p}" y1="${p+i*(h-2*p)/3}" y2="${p+i*(h-2*p)/3}"/>`).join('')}
+async function refresh(){ $('status').textContent='Updating';try{const [gen,intensity]=await Promise.all([get('/generation'),get('/intensity')]);const g=gen.data?.[0];const c=intensity.data?.[0];if(g?.generationmix){const mix={};g.generationmix.forEach(x=>mix[x.fuel]=x.perc);drawMix(mix);$('mixTime').textContent='Generation mix period: '+fmtTime(g.from)+' – '+fmtTime(g.to)}if(c?.intensity){const n=c.intensity.actual??c.intensity.forecast;$('carbon').textContent=n==null?'—':Math.round(n);$('carbonText').textContent=n==null?'Unavailable':Math.round(n)+' gCO₂/kWh';$('carbonIndex').textContent='Index: '+(c.intensity.index||'not supplied');drawChart(intensity.data.slice(0,48).reverse())}$('updated').textContent=fmtTime(new Date().toISOString());$('updateNote').textContent='Page checked just now';$('status').textContent='Data connected'}catch(e){$('status').textContent='Data unavailable';$('updateNote').textContent='Could not reach public data API';$('mix').innerHTML='<span class="muted">Generation data is temporarily unavailable. Please try again later.</span>';console.error(e)}}
+$('refresh').addEventListener('click',refresh);refresh();setInterval(refresh,300000);
+</script></body></html>
